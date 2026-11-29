@@ -1,0 +1,20 @@
+#!/bin/bash
+
+# Starts Claude Code fully trusted: every permission check is skipped and
+# Bash commands run outside the sandbox. Meant for machines you control.
+#
+#   IS_SANDBOX=1                    tells Claude Code it is running in a trusted
+#                                   sandbox, so bypass mode is allowed (even as root)
+#   --dangerously-skip-permissions  never asks for permission
+#   --settings sandbox.enabled=false  turns off sandboxing of Bash commands for
+#                                   this session, whatever settings.json says
+#
+# Any other arguments are passed straight through to claude.
+
+export IS_SANDBOX=1
+export CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTS=30
+
+exec claude \
+    --dangerously-skip-permissions \
+    --settings '{"sandbox":{"enabled":false}}' \
+    "$@"
