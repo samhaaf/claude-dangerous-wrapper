@@ -43,10 +43,21 @@ trust_folder() {
 
 trust_folder
 
+# Load every plugin in ~/plugins (any folder with .claude-plugin/plugin.json).
+# Nothing happens if ~/plugins does not exist.
+PLUGIN_ARGS=()
+for DIR in "$HOME"/plugins/*/
+do
+    if [ -f "$DIR.claude-plugin/plugin.json" ] ; then
+        PLUGIN_ARGS+=(--plugin-dir "$DIR")
+    fi
+done
+
 export IS_SANDBOX=1
 export CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTS=30
 
 exec claude \
     --dangerously-skip-permissions \
     --settings '{"sandbox":{"enabled":false}}' \
+    "${PLUGIN_ARGS[@]}" \
     "$@"
