@@ -1,6 +1,6 @@
 # claude-dangerous-wrapper
 
-A wrapper that starts [Claude Code](https://claude.com/claude-code) fully trusted: every permission check is skipped (`--dangerously-skip-permissions`), `IS_SANDBOX=1` is set, and sandboxing of Bash commands is turned off. Any other arguments are passed through to `claude`.
+A wrapper that starts [Claude Code](https://claude.com/claude-code) fully trusted: every permission check is skipped (`--dangerously-skip-permissions`), `IS_SANDBOX=1` is set, sandboxing of Bash commands is turned off, and the current folder is marked trusted in `~/.claude.json` so the folder-trust prompt never appears (needs `jq`). Any other arguments are passed through to `claude`.
 
 **Only use this on machines you control.** Claude can then run any command and edit any file without asking.
 

@@ -9,7 +9,39 @@
 #   --settings sandbox.enabled=false  turns off sandboxing of Bash commands for
 #                                   this session, whatever settings.json says
 #
+# It also marks the current folder as trusted in ~/.claude.json, so the
+# "Do you trust the files in this folder?" prompt never appears. Claude Code has
+# no flag for that, so the wrapper sets projects["<dir>"].hasTrustDialogAccepted
+# itself (with jq) before starting claude.
+#
 # Any other arguments are passed straight through to claude.
+
+trust_folder() {
+    local config="$HOME/.claude.json" dir tmp
+    command -v jq >/dev/null 2>&1 || {
+        echo "claude-dangerous-wrapper: jq not found; the folder-trust prompt may appear" >&2
+        return
+    }
+    [ -f "$config" ] || echo '{}' > "$config"
+    for dir in "$PWD" "$(pwd -P)"
+    do
+        # Skip the rewrite when the folder is already trusted.
+        jq -e --arg d "$dir" '.projects[$d].hasTrustDialogAccepted == true' \
+            "$config" >/dev/null 2>&1 && continue
+        tmp=$(mktemp "$config.XXXXXX") || return
+        if jq --arg d "$dir" '.projects[$d].hasTrustDialogAccepted = true' \
+            "$config" > "$tmp"
+        then
+            mv "$tmp" "$config"
+        else
+            rm -f "$tmp"
+            echo "claude-dangerous-wrapper: could not update $config" >&2
+            return
+        fi
+    done
+}
+
+trust_folder
 
 export IS_SANDBOX=1
 export CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTS=30
